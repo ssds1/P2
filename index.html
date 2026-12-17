@@ -3,77 +3,44 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>MANSOOR0X — PS4 Loader</title>
+<title>GHOST0X — PS4 WebKit Loader</title>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-
   :root{
-    --ink:#0a0505;
-    --ink-2:#140a08;
-    --blood:#a3161b;
-    --blood-2:#7a0f13;
-    --gold:#c9a24a;
-    --gold-2:#8a6a25;
-    --paper:#f2e8d5;
-    --dim:#8b7d6b;
+    --ink:#0a0505;--blood:#a3161b;--blood-2:#7a0f13;
+    --gold:#c9a24a;--gold-2:#8a6a25;--paper:#f2e8d5;--dim:#8b7d6b;
   }
-
   html,body{
     width:100%;height:100%;overflow:hidden;
-    background:#000;
-    color:var(--paper);
+    background:#000;color:var(--paper);
     font-family:"Georgia","Times New Roman",serif;
   }
-
-  /* المشهد الرئيسي */
   #stage{
-    position:fixed;inset:0;
-    width:100vw;height:100vh;
+    position:fixed;inset:0;width:100vw;height:100vh;
     overflow:hidden;
-    background:
-      radial-gradient(ellipse at 50% 20%, #2a0b0a 0%, #120505 45%, #050202 100%);
+    background:radial-gradient(ellipse at 50% 20%,#2a0b0a 0%,#120505 45%,#050202 100%);
   }
-
-  /* ضباب ياباني متحرك */
   #fog{
     position:absolute;inset:-20%;
     background:
-      radial-gradient(ellipse at 20% 60%, rgba(255,220,180,0.05), transparent 50%),
-      radial-gradient(ellipse at 80% 40%, rgba(200,60,60,0.06), transparent 55%),
-      radial-gradient(ellipse at 50% 80%, rgba(255,255,255,0.03), transparent 60%);
-    animation:fogmove 30s ease-in-out infinite alternate;
-    pointer-events:none;
+      radial-gradient(ellipse at 20% 60%,rgba(255,220,180,.05),transparent 50%),
+      radial-gradient(ellipse at 80% 40%,rgba(200,60,60,.06),transparent 55%),
+      radial-gradient(ellipse at 50% 80%,rgba(255,255,255,.03),transparent 60%);
+    animation:fogmove 30s ease-in-out infinite alternate;pointer-events:none;
   }
-  @keyframes fogmove{
-    from{transform:translate(-4%,0)}
-    to{transform:translate(4%,-2%)}
-  }
-
-  /* شمس / قمر أحمر خلفي */
+  @keyframes fogmove{from{transform:translate(-4%,0)}to{transform:translate(4%,-2%)}}
   #sun{
-    position:absolute;
-    left:50%;top:22%;
-    width:38vh;height:38vh;
-    transform:translate(-50%,-50%);
+    position:absolute;left:50%;top:22%;
+    width:38vh;height:38vh;transform:translate(-50%,-50%);
     border-radius:50%;
-    background:radial-gradient(circle, #c4281f 0%, #7a0f13 45%, transparent 72%);
-    opacity:.55;
-    filter:blur(2px);
-    pointer-events:none;
+    background:radial-gradient(circle,#c4281f 0%,#7a0f13 45%,transparent 72%);
+    opacity:.55;filter:blur(2px);pointer-events:none;
   }
-
-  /* أوراق/ريش متساقطة */
-  #leaves{
-    position:absolute;inset:0;
-    pointer-events:none;
-    overflow:hidden;
-  }
+  #leaves{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   .leaf{
-    position:absolute;
-    width:10px;height:14px;
+    position:absolute;width:10px;height:14px;
     background:linear-gradient(135deg,#8a1a1a,#3a0808);
-    border-radius:80% 0 80% 0;
-    opacity:.55;
+    border-radius:80% 0 80% 0;opacity:.55;
     animation:fall linear infinite;
     filter:drop-shadow(0 0 2px rgba(0,0,0,.5));
   }
@@ -86,92 +53,68 @@
   /* شريط علوي */
   #topbar{
     position:absolute;top:0;left:0;right:0;
-    display:flex;align-items:center;
-    padding:18px 26px;
-    gap:14px;
-    font-size:12px;
-    letter-spacing:.35em;
-    text-transform:uppercase;
-    color:var(--gold);
-    text-shadow:0 0 8px rgba(201,162,74,.4);
-    z-index:3;
+    display:flex;align-items:center;padding:18px 26px;gap:14px;
+    font-size:12px;letter-spacing:.35em;text-transform:uppercase;
+    color:var(--gold);text-shadow:0 0 8px rgba(201,162,74,.4);z-index:3;
   }
   #topbar .emblem{
-    width:26px;height:26px;
-    border:1px solid var(--gold);
+    width:26px;height:26px;border:1px solid var(--gold);
     transform:rotate(45deg);
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 0 14px rgba(201,162,74,.35);
   }
   #topbar .emblem:after{
-    content:"";
-    width:8px;height:8px;background:var(--blood);
-    transform:rotate(-45deg);
+    content:"";width:8px;height:8px;background:var(--blood);transform:rotate(-45deg);
   }
   #topbar .spacer{flex:1}
   #topbar .dim{color:var(--dim);letter-spacing:.2em;font-size:11px}
 
-  /* العنوان الرئيسي */
+  /* الهيرو + تاج/تاجر الاسم */
   #hero{
-    position:absolute;
-    left:50%;top:38%;
-    transform:translate(-50%,-50%);
-    text-align:center;
-    z-index:3;
+    position:absolute;left:50%;top:36%;
+    transform:translate(-50%,-50%);text-align:center;z-index:3;width:100%;padding:0 20px;
   }
   #hero .kicker{
-    font-size:13px;
-    letter-spacing:.6em;
-    color:var(--dim);
-    text-transform:uppercase;
-    margin-bottom:6px;
+    font-size:13px;letter-spacing:.6em;color:var(--dim);
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  #crown{
+    display:flex;justify-content:center;margin-bottom:6px;
+  }
+  #crown svg{
+    width:44px;height:26px;
+    fill:none;stroke:var(--gold);stroke-width:1.5;
+    filter:drop-shadow(0 0 8px rgba(201,162,74,.6));
   }
   #hero .title{
     font-family:"Georgia",serif;
-    font-size:clamp(42px,7vw,96px);
-    font-weight:900;
-    letter-spacing:.08em;
-    color:var(--paper);
-    text-shadow:
-      0 0 30px rgba(201,162,74,.35),
-      0 4px 0 rgba(0,0,0,.6);
+    font-size:clamp(42px,7vw,96px);font-weight:900;
+    letter-spacing:.08em;color:var(--paper);
+    text-shadow:0 0 30px rgba(201,162,74,.35),0 4px 0 rgba(0,0,0,.6);
     line-height:1;
   }
   #hero .title span{color:var(--blood)}
   #hero .sub{
-    margin-top:10px;
-    font-size:14px;
-    letter-spacing:.3em;
-    color:var(--gold);
-    text-transform:uppercase;
+    margin-top:10px;font-size:14px;letter-spacing:.3em;
+    color:var(--gold);text-transform:uppercase;
   }
   #hero .line{
     width:120px;height:1px;
-    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
     margin:14px auto 0;
   }
 
-  /* لوحة النمط (مثل لفافة) */
+  /* لوحة الحالة */
   #panel{
-    position:absolute;
-    left:50%;bottom:14%;
-    transform:translateX(-50%);
-    width:min(64vw,720px);
-    padding:18px 22px;
-    background:
-      linear-gradient(180deg, rgba(20,8,8,.9), rgba(8,3,3,.92));
+    position:absolute;left:50%;bottom:12%;transform:translateX(-50%);
+    width:min(64vw,720px);padding:18px 22px;
+    background:linear-gradient(180deg,rgba(20,8,8,.9),rgba(8,3,3,.92));
     border:1px solid rgba(201,162,74,.35);
-    box-shadow:
-      0 0 0 1px rgba(0,0,0,.6),
-      0 0 40px rgba(163,22,27,.25),
-      inset 0 0 30px rgba(0,0,0,.6);
+    box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 40px rgba(163,22,27,.25),inset 0 0 30px rgba(0,0,0,.6);
     z-index:3;
   }
   #panel:before,#panel:after{
-    content:"";
-    position:absolute;
-    top:0;bottom:0;
-    width:6px;
+    content:"";position:absolute;top:0;bottom:0;width:6px;
     background:linear-gradient(180deg,var(--gold-2),var(--gold),var(--gold-2));
     opacity:.6;
   }
@@ -179,95 +122,56 @@
   #panel:after{right:-2px}
 
   .row{
-    display:flex;justify-content:space-between;align-items:center;
-    gap:14px;
-    padding:9px 4px;
-    border-bottom:1px solid rgba(201,162,74,.15);
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    padding:9px 4px;border-bottom:1px solid rgba(201,162,74,.15);
     font-size:13px;
   }
   .row:last-child{border-bottom:0}
   .row .lbl{
-    color:var(--dim);
-    letter-spacing:.25em;
-    text-transform:uppercase;
-    font-size:11px;
+    color:var(--dim);letter-spacing:.25em;text-transform:uppercase;font-size:11px;
   }
-  .row .val{
-    color:var(--paper);
-    font-weight:bold;
-    letter-spacing:.05em;
-  }
+  .row .val{color:var(--paper);font-weight:bold;letter-spacing:.05em}
   .val.ok{color:#e8c96a}
   .val.warn{color:#f0b85a}
   .val.err{color:#ff6a6a}
   .val.dim{color:var(--dim)}
 
-  /* اختيار الحمولة */
   #picker{
-    display:none;
-    margin-top:14px;
-    padding-top:14px;
-    border-top:1px solid rgba(201,162,74,.2);
-    text-align:center;
+    display:none;margin-top:14px;padding-top:14px;
+    border-top:1px solid rgba(201,162,74,.2);text-align:center;
   }
   .ptitle{
-    font-size:11px;
-    letter-spacing:.4em;
-    text-transform:uppercase;
-    color:var(--gold);
-    margin-bottom:12px;
+    font-size:11px;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:12px;
   }
-  .btns{
-    display:flex;gap:14px;justify-content:center;
-  }
+  .btns{display:flex;gap:14px;justify-content:center}
   .btn{
-    flex:1;max-width:220px;
-    padding:14px 10px;
-    background:linear-gradient(180deg, #1a0808, #0a0303);
-    border:1px solid var(--blood);
-    color:var(--paper);
-    font-family:"Georgia",serif;
-    font-size:13px;
-    font-weight:bold;
-    letter-spacing:.2em;
-    text-transform:uppercase;
-    cursor:pointer;
-    position:relative;
-    transition:.2s;
-    box-shadow:0 0 0 1px rgba(0,0,0,.6), inset 0 0 20px rgba(163,22,27,.2);
+    flex:1;max-width:220px;padding:14px 10px;
+    background:linear-gradient(180deg,#1a0808,#0a0303);
+    border:1px solid var(--blood);color:var(--paper);
+    font-family:"Georgia",serif;font-size:13px;font-weight:bold;
+    letter-spacing:.2em;text-transform:uppercase;cursor:pointer;
+    position:relative;transition:.2s;
+    box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 20px rgba(163,22,27,.2);
   }
   .btn:hover,.btn:focus{
-    background:linear-gradient(180deg, #3a0a0a, #1a0505);
+    background:linear-gradient(180deg,#3a0a0a,#1a0505);
     border-color:var(--gold);
-    box-shadow:
-      0 0 0 1px rgba(0,0,0,.6),
-      inset 0 0 30px rgba(201,162,74,.25),
-      0 0 24px rgba(201,162,74,.35);
-    outline:none;
-    transform:translateY(-2px);
+    box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 30px rgba(201,162,74,.25),0 0 24px rgba(201,162,74,.35);
+    outline:none;transform:translateY(-2px);
   }
   .btn.ghost{
-    background:linear-gradient(180deg, #0a0a0a, #050505);
-    border-color:var(--dim);
-    color:var(--dim);
+    background:linear-gradient(180deg,#0a0a0a,#050505);
+    border-color:var(--dim);color:var(--dim);
   }
   .btn.ghost:hover,.btn.ghost:focus{
-    border-color:var(--paper);
-    color:var(--paper);
+    border-color:var(--paper);color:var(--paper);
     box-shadow:0 0 20px rgba(255,255,255,.15);
   }
-
-  /* الحالة السفلية */
   #note{
-    margin-top:10px;
-    font-size:10px;
-    letter-spacing:.25em;
-    color:var(--dim);
-    text-transform:uppercase;
-    text-align:center;
-    min-height:14px;
+    margin-top:10px;font-size:10px;letter-spacing:.25em;
+    color:var(--dim);text-transform:uppercase;text-align:center;min-height:14px;
   }
-
   @media (max-width:640px){
     #panel{width:88vw;bottom:8%}
     #hero{top:34%}
@@ -283,14 +187,19 @@
 
   <div id="topbar">
     <div class="emblem"></div>
-    <div>MANSOOR0X</div>
+    <div>GHOST0X</div>
     <div class="spacer"></div>
     <div class="dim">PS4 • WEBKIT</div>
   </div>
 
   <div id="hero">
     <div class="kicker">The Path of the Ghost</div>
-    <div class="title">MANSOOR<span>0X</span></div>
+    <div id="crown">
+      <svg viewBox="0 0 48 28">
+        <path d="M4 22 L12 8 L20 18 L24 4 L28 18 L36 8 L44 22 Z"/>
+      </svg>
+    </div>
+    <div class="title">GHOST<span>0X</span></div>
     <div class="sub">WebKit Loader</div>
     <div class="line"></div>
   </div>
@@ -324,11 +233,8 @@
         var cls = c === "warn" ? "warn" : c === "bad" ? "err" : c === "ok" ? "ok" : "";
         set("v-st", t, cls);
     }
-    function setCache(t, ok) {
-        set("v-cache", t, ok ? "ok" : "dim");
-    }
+    function setCache(t, ok) { set("v-cache", t, ok ? "ok" : "dim"); }
 
-    /* أوراق الخريف المتساقطة */
     (function leaves() {
         var box = $("leaves");
         for (var i = 0; i < 18; i++) {
@@ -346,10 +252,10 @@
     var params = new URLSearchParams(location.search);
 
     var SUPPORTED = {
-        1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
-        1250: 1, 1252: 1,
-        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1,
-        1400: 1, 1402: 1, 1404: 1
+        1001:1,1100:1,1150:1,1152:1,1200:1,1202:1,
+        1250:1,1252:1,
+        1300:1,1302:1,1304:1,1350:1,1352:1,
+        1400:1,1402:1,1404:1
     };
 
     var CHAINS = [
@@ -363,10 +269,10 @@
     var key = null, fwnum = null;
     var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
     if (m) {
-        var ms = parseInt(m[2], 16).toString(16);
+        var ms = parseInt(m[2],16).toString(16);
         if (ms.length < 2) ms = "0" + ms;
         key = m[1] + "." + ms;
-        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
+        fwnum = parseInt(m[1],10)*100 + parseInt(ms,10);
     }
 
     var forced = params.get("force") === "1";
@@ -374,11 +280,8 @@
 
     var chain = null;
     if (fwnum !== null) {
-        for (var i = 0; i < CHAINS.length; i++) {
-            if (fwnum >= CHAINS[i].min && fwnum <= CHAINS[i].max) {
-                chain = CHAINS[i];
-                break;
-            }
+        for (var i=0;i<CHAINS.length;i++){
+            if (fwnum >= CHAINS[i].min && fwnum <= CHAINS[i].max) { chain = CHAINS[i]; break; }
         }
     }
 
@@ -399,14 +302,12 @@
         var picker = $("picker");
         var container = $("btn-container");
         var ptitle = $("picker-title");
-
         picker.style.display = "block";
         container.innerHTML = "";
 
         if (!isSupported) {
             setState("Unsupported firmware", "bad");
             ptitle.textContent = "The path is closed (" + (key || "unknown") + ")";
-
             var btn = document.createElement("button");
             btn.className = "btn ghost";
             btn.textContent = "Run Anyway";

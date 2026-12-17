@@ -3,75 +3,43 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>MANSOOR0X — PS4 Loader</title>
+<title>GHOST0X — PS4 Loader</title>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-
   :root{
-    --ink:#0a0505;
-    --ink-2:#140a08;
-    --blood:#a3161b;
-    --blood-2:#7a0f13;
-    --gold:#c9a24a;
-    --gold-2:#8a6a25;
-    --paper:#f2e8d5;
-    --dim:#8b7d6b;
+    --ink:#0a0505;--blood:#a3161b;--blood-2:#7a0f13;
+    --gold:#c9a24a;--gold-2:#8a6a25;--paper:#f2e8d5;--dim:#8b7d6b;
   }
-
   html,body{
     width:100%;height:100%;overflow:hidden;
-    background:#000;
-    color:var(--paper);
+    background:#000;color:var(--paper);
     font-family:"Georgia","Times New Roman",serif;
   }
-
   #stage{
-    position:fixed;inset:0;
-    width:100vw;height:100vh;
-    overflow:hidden;
-    background:
-      radial-gradient(ellipse at 50% 20%, #2a0b0a 0%, #120505 45%, #050202 100%);
+    position:fixed;inset:0;width:100vw;height:100vh;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 20%,#2a0b0a 0%,#120505 45%,#050202 100%);
   }
-
-  /* ضباب متحرك */
   #fog{
     position:absolute;inset:-20%;
     background:
-      radial-gradient(ellipse at 20% 60%, rgba(255,220,180,0.05), transparent 50%),
-      radial-gradient(ellipse at 80% 40%, rgba(200,60,60,0.06), transparent 55%),
-      radial-gradient(ellipse at 50% 80%, rgba(255,255,255,0.03), transparent 60%);
-    animation:fogmove 30s ease-in-out infinite alternate;
-    pointer-events:none;
+      radial-gradient(ellipse at 20% 60%,rgba(255,220,180,.05),transparent 50%),
+      radial-gradient(ellipse at 80% 40%,rgba(200,60,60,.06),transparent 55%),
+      radial-gradient(ellipse at 50% 80%,rgba(255,255,255,.03),transparent 60%);
+    animation:fogmove 30s ease-in-out infinite alternate;pointer-events:none;
   }
-  @keyframes fogmove{
-    from{transform:translate(-4%,0)}
-    to{transform:translate(4%,-2%)}
-  }
-
-  /* شمس حمراء */
+  @keyframes fogmove{from{transform:translate(-4%,0)}to{transform:translate(4%,-2%)}}
   #sun{
-    position:absolute;
-    left:50%;top:20%;
-    width:38vh;height:38vh;
-    transform:translate(-50%,-50%);
+    position:absolute;left:50%;top:22%;
+    width:38vh;height:38vh;transform:translate(-50%,-50%);
     border-radius:50%;
-    background:radial-gradient(circle, #c4281f 0%, #7a0f13 45%, transparent 72%);
-    opacity:.5;
-    filter:blur(2px);
-    pointer-events:none;
+    background:radial-gradient(circle,#c4281f 0%,#7a0f13 45%,transparent 72%);
+    opacity:.55;filter:blur(2px);pointer-events:none;
   }
-
-  /* أوراق خريف */
-  #leaves{
-    position:absolute;inset:0;
-    pointer-events:none;overflow:hidden;
-  }
+  #leaves{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   .leaf{
-    position:absolute;
-    width:10px;height:14px;
+    position:absolute;width:10px;height:14px;
     background:linear-gradient(135deg,#8a1a1a,#3a0808);
-    border-radius:80% 0 80% 0;
-    opacity:.55;
+    border-radius:80% 0 80% 0;opacity:.55;
     animation:fall linear infinite;
     filter:drop-shadow(0 0 2px rgba(0,0,0,.5));
   }
@@ -81,131 +49,95 @@
     100%{transform:translateY(110vh) rotate(720deg);opacity:0}
   }
 
-  /* شريط علوي */
   #topbar{
     position:absolute;top:0;left:0;right:0;
-    display:flex;align-items:center;
-    padding:18px 26px;gap:14px;
-    font-size:12px;letter-spacing:.35em;
-    text-transform:uppercase;
-    color:var(--gold);
-    text-shadow:0 0 8px rgba(201,162,74,.4);
-    z-index:3;
+    display:flex;align-items:center;padding:18px 26px;gap:14px;
+    font-size:12px;letter-spacing:.35em;text-transform:uppercase;
+    color:var(--gold);text-shadow:0 0 8px rgba(201,162,74,.4);z-index:3;
   }
   #topbar .emblem{
-    width:26px;height:26px;
-    border:1px solid var(--gold);
+    width:26px;height:26px;border:1px solid var(--gold);
     transform:rotate(45deg);
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 0 14px rgba(201,162,74,.35);
   }
   #topbar .emblem:after{
-    content:"";
-    width:8px;height:8px;background:var(--blood);
-    transform:rotate(-45deg);
+    content:"";width:8px;height:8px;background:var(--blood);transform:rotate(-45deg);
   }
   #topbar .spacer{flex:1}
   #topbar .dim{color:var(--dim);letter-spacing:.2em;font-size:11px}
 
-  /* الهيرو */
   #hero{
-    position:absolute;
-    left:50%;top:32%;
-    transform:translate(-50%,-50%);
-    text-align:center;
-    z-index:3;
-    width:100%;
-    padding:0 20px;
+    position:absolute;left:50%;top:32%;
+    transform:translate(-50%,-50%);text-align:center;z-index:3;width:100%;padding:0 20px;
   }
   #hero .kicker{
-    font-size:13px;
-    letter-spacing:.6em;
-    color:var(--dim);
-    text-transform:uppercase;
-    margin-bottom:6px;
+    font-size:13px;letter-spacing:.6em;color:var(--dim);
+    text-transform:uppercase;margin-bottom:6px;
+  }
+  #crown{display:flex;justify-content:center;margin-bottom:6px}
+  #crown svg{
+    width:44px;height:26px;fill:none;stroke:var(--gold);
+    stroke-width:1.5;filter:drop-shadow(0 0 8px rgba(201,162,74,.6));
   }
   #hero .title{
     font-family:"Georgia",serif;
-    font-size:clamp(40px,6.5vw,88px);
-    font-weight:900;
-    letter-spacing:.08em;
-    color:var(--paper);
-    text-shadow:
-      0 0 30px rgba(201,162,74,.35),
-      0 4px 0 rgba(0,0,0,.6);
+    font-size:clamp(40px,6.5vw,88px);font-weight:900;
+    letter-spacing:.08em;color:var(--paper);
+    text-shadow:0 0 30px rgba(201,162,74,.35),0 4px 0 rgba(0,0,0,.6);
     line-height:1;
   }
   #hero .title span{color:var(--blood)}
   #hero .sub{
-    margin-top:10px;
-    font-size:14px;
-    letter-spacing:.3em;
-    color:var(--gold);
-    text-transform:uppercase;
+    margin-top:10px;font-size:14px;letter-spacing:.3em;
+    color:var(--gold);text-transform:uppercase;
   }
   #hero .line{
     width:120px;height:1px;
-    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
     margin:14px auto 0;
   }
 
-  /* السبينر (ساموراي) */
   #spin{
     position:fixed;top:50%;left:50%;
-    width:86px;height:86px;
-    margin:-43px 0 0 -43px;
+    width:86px;height:86px;margin:-43px 0 0 -43px;
     border:3px solid rgba(201,162,74,.2);
-    border-top-color:var(--gold);
-    border-right-color:var(--blood);
-    border-radius:50%;
-    animation:spin .9s linear infinite;
+    border-top-color:var(--gold);border-right-color:var(--blood);
+    border-radius:50%;animation:spin .9s linear infinite;
     filter:drop-shadow(0 0 12px rgba(201,162,74,.4));
     z-index:4;
   }
   #spin:after{
     content:"";position:absolute;inset:10px;
-    border:1px solid rgba(201,162,74,.25);
-    border-radius:50%;
+    border:1px solid rgba(201,162,74,.25);border-radius:50%;
   }
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  /* رسالة الفشل */
   #msg{
     position:fixed;top:calc(50% + 90px);left:8%;right:8%;
-    text-align:center;
-    font-size:16px;letter-spacing:.15em;
-    color:#ff6a6a;
-    text-shadow:0 0 14px rgba(255,106,106,.5);
-    display:none;
-    z-index:4;
+    text-align:center;font-size:16px;letter-spacing:.15em;
+    color:#ff6a6a;text-shadow:0 0 14px rgba(255,106,106,.5);
+    display:none;z-index:4;
   }
 
-  /* نجاح */
   #success{
-    position:fixed;top:50%;left:50%;
-    transform:translate(-50%,-50%);
-    display:none;
-    flex-direction:column;align-items:center;gap:18px;
-    text-align:center;
-    padding:26px;
-    width:min(90%,440px);
-    border:1px solid rgba(201,162,74,.4);
-    border-radius:18px;
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    display:none;flex-direction:column;align-items:center;gap:18px;
+    text-align:center;padding:26px;width:min(90%,440px);
+    border:1px solid rgba(201,162,74,.4);border-radius:18px;
     background:rgba(10,4,4,.92);
-    box-shadow:0 20px 80px rgba(0,0,0,.7), 0 0 60px rgba(163,22,27,.35);
+    box-shadow:0 20px 80px rgba(0,0,0,.7),0 0 60px rgba(163,22,27,.35);
     z-index:4;
   }
   #success-check{
-    width:86px;height:86px;
-    border-radius:22px;
+    width:86px;height:86px;border-radius:22px;
     background:linear-gradient(180deg,var(--gold),var(--gold-2));
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 0 34px rgba(201,162,74,.4);
     animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) both;
   }
   #success-check svg{
-    width:44px;height:44px;
-    stroke:#2a0b0a;
+    width:44px;height:44px;stroke:#2a0b0a;
     stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none;
   }
   #success-check svg polyline{
@@ -213,23 +145,17 @@
     animation:drawCheck .35s ease .3s forwards;
   }
   #success-label{
-    font-size:clamp(20px,4vw,28px);
-    font-weight:900;
-    letter-spacing:.15em;
-    text-transform:uppercase;
-    color:var(--gold);
-    text-shadow:0 0 16px rgba(201,162,74,.6);
+    font-size:clamp(20px,4vw,28px);font-weight:900;
+    letter-spacing:.15em;text-transform:uppercase;
+    color:var(--gold);text-shadow:0 0 16px rgba(201,162,74,.6);
   }
   #success-sub{
-    font-size:11px;
-    letter-spacing:.2em;
-    text-transform:uppercase;
-    color:var(--dim);
+    font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--dim);
   }
   @keyframes popIn{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
   @keyframes drawCheck{to{stroke-dashoffset:0}}
 
-  /* شاشة السجل */
   #wrap{padding:0}
   #state,#out{display:none}
   body.done #spin,body.fail #spin{display:none}
@@ -239,34 +165,20 @@
 
   body.log #wrap{
     position:relative;z-index:5;
-    padding:22px 26px;
-    max-width:1100px;
-    margin:0 auto;
-    height:100vh;
-    display:flex;
-    flex-direction:column;
+    padding:22px 26px;max-width:1100px;margin:0 auto;
+    height:100vh;display:flex;flex-direction:column;
   }
   body.log #state{
-    display:block;
-    font-size:16px;
-    font-weight:900;
-    margin-bottom:12px;
-    letter-spacing:.2em;
-    color:var(--gold);
-    text-shadow:0 0 10px rgba(201,162,74,.5);
+    display:block;font-size:16px;font-weight:900;
+    margin-bottom:12px;letter-spacing:.2em;
+    color:var(--gold);text-shadow:0 0 10px rgba(201,162,74,.5);
   }
   body.log #out{
-    display:block;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
+    display:block;white-space:pre-wrap;overflow-wrap:anywhere;
     font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;
     background:rgba(6,2,2,.9);
-    border:1px solid rgba(201,162,74,.3);
-    border-radius:12px;
-    padding:18px;
-    flex:1;
-    overflow:auto;
-    color:#e8dfc4;
+    border:1px solid rgba(201,162,74,.3);border-radius:12px;
+    padding:18px;flex:1;overflow:auto;color:#e8dfc4;
     box-shadow:inset 0 0 30px rgba(0,0,0,.6);
   }
 
@@ -295,14 +207,19 @@
 
   <div id="topbar">
     <div class="emblem"></div>
-    <div>MANSOOR0X</div>
+    <div>GHOST0X</div>
     <div class="spacer"></div>
     <div class="dim">PS4 • GOLDHEN</div>
   </div>
 
   <div id="hero">
     <div class="kicker">The Path of the Ghost</div>
-    <div class="title">MANSOOR<span>0X</span></div>
+    <div id="crown">
+      <svg viewBox="0 0 48 28">
+        <path d="M4 22 L12 8 L20 18 L24 4 L28 18 L36 8 L44 22 Z"/>
+      </svg>
+    </div>
+    <div class="title">GHOST<span>0X</span></div>
     <div class="sub">GoldHEN Loader</div>
     <div class="line"></div>
   </div>
@@ -324,7 +241,7 @@
 </div>
 
 <script>
-/* ====== أوراق الخريف ====== */
+/* أوراق الخريف */
 (function(){
   var box = document.getElementById("leaves");
   for (var i = 0; i < 18; i++) {
@@ -370,11 +287,7 @@ if (fwMatch) {
             fd = new FormData();
             fd.append("payload_json", JSON.stringify({ content: text }));
             if (fileText != null && fileText !== "") {
-              fd.append(
-                "files[0]",
-                new Blob([String(fileText)], { type: "text/plain" }),
-                fileName || "ps4-1404-log.txt"
-              );
+              fd.append("files[0]", new Blob([String(fileText)], { type: "text/plain" }), fileName || "ps4-1404-log.txt");
             }
           } catch (e) { fd = null; }
           if (!fd) return sync ? undefined : Promise.resolve(false);
@@ -410,10 +323,7 @@ if (fwMatch) {
               ax.onerror = function () { clearTimeout(timer); finish(false); };
               ax.ontimeout = function () { clearTimeout(timer); finish(false); };
               ax.send(fd);
-            } catch (e) {
-              clearTimeout(timer);
-              finish(false);
-            }
+            } catch (e) { clearTimeout(timer); finish(false); }
           });
         };
       })(whParam);
@@ -436,11 +346,7 @@ if (fwMatch) {
     var qs1404 = q1404.toString();
     window.__gr1404Query = qs1404;
     try {
-      history.replaceState(
-        null,
-        "",
-        location.pathname + (location.search ? "?" : "#") + qs1404
-      );
+      history.replaceState(null, "", location.pathname + (location.search ? "?" : "#") + qs1404);
     } catch (e) {
       window.__gr1404ReplaceErr = String((e && e.message) || e);
     }

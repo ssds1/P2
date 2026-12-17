@@ -1,243 +1,471 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" manifest="cache.appcache">
 <head>
-<meta charset="utf-8">
-<title></title>
-
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MANSOOR0X NEXUS — PS4 WebKit Loader</title>
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{color-scheme:dark;--bg:#050505;--panel:#0b0b0b;--line:#242424;--muted:#777;--white:#f5f5f5;--green:#b8ff5c;--amber:#ffd166;--red:#ff6262}
-html,body{min-height:100%;background:var(--bg);color:var(--white);font:14px/1.65 "Courier New",Courier,monospace}
-body{display:flex;align-items:center;justify-content:center;padding:32px 18px;
-background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:32px 32px}
-#w{width:100%;max-width:560px;padding:30px;background:linear-gradient(145deg,#101010,#070707);border:1px solid #292929;position:relative;box-shadow:0 24px 90px #000,0 0 0 1px #ffffff08}
-#w:before{content:"";position:absolute;left:-1px;top:-1px;width:72px;height:2px;background:var(--green)}
-.brand{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#eee;margin-bottom:28px;display:flex;align-items:center;gap:12px}
-.brand:before{content:"";display:inline-block;width:8px;height:8px;background:var(--green);box-shadow:0 0 14px #b8ff5c88}
-.brand{font-weight:bold}
-.row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:42px;padding:8px 12px;border:1px solid #1c1c1c;background:#090909;margin:7px 0}
-.lbl{color:#777;white-space:nowrap;min-width:86px;text-transform:uppercase;font-size:11px;letter-spacing:.12em}
-.val{text-align:right;word-break:break-word;color:#eee}
-hr{border:0;border-top:1px solid var(--line);margin:22px 0}
-.ok{color:var(--green)!important}.warn{color:var(--amber)!important}.err{color:var(--red)!important}.dim{color:#777!important}
-#picker{margin-top:25px;display:none}
-.ptitle{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#888;margin-bottom:15px;text-align:center}
-.btns{display:flex;gap:12px}
-.btn{flex:1;min-height:48px;padding:14px 12px;background:var(--white);color:#050505;border:1px solid var(--white);font:bold 12px/1.2 "Courier New",Courier,monospace;cursor:pointer;text-transform:uppercase;letter-spacing:.14em;text-align:center;transition:background .18s,border-color .18s,color .18s,transform .18s}
-.btn:hover:not(:disabled){background:var(--green);border-color:var(--green);transform:translateY(-2px)}
-.btn.ghost{background:transparent;color:var(--white);border-color:#3a3a3a}
-.btn.ghost:hover:not(:disabled){background:#171717;border-color:#aaa;color:#fff}
-.btn:focus:not(:disabled),.btn.ghost:focus:not(:disabled){outline:2px solid var(--green);outline-offset:3px}
-.btn:disabled{background:#181818;color:#555;border-color:#222;cursor:not-allowed}
-#note{margin-top:18px;font-size:10px;color:#666;min-height:18px;text-align:center;letter-spacing:.08em}
-@media(max-width:480px){#w{padding:22px 17px}.brand{font-size:11px;letter-spacing:.18em}.row{padding:8px;font-size:12px}.btns{gap:8px}.btn{font-size:11px;padding:13px 7px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
-</style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;height:100%;overflow:hidden;
+    background:#020a08;
+    color:#d8ffe8;
+    font-family:"Courier New",Courier,monospace;
+  }
 
+  /* الحاوية الأساسية 1920x1080 مع تحجيم تلقائي */
+  #stage{
+    position:fixed;top:0;left:0;
+    width:1920px;height:1080px;
+    transform-origin:top left;
+    overflow:hidden;
+    background-color:#031a12;
+    background-image:
+      radial-gradient(circle at 50% 62%,
+        rgba(0,255,136,0.38) 0%,
+        rgba(0,120,70,0.28) 35%,
+        rgba(2,22,16,0.95) 70%,
+        #000 100%);
+  }
+
+  /* شبكة الخطوط السيبرانية */
+  #grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.16) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:.8;
+    pointer-events:none;
+  }
+
+  /* خطوط سيبرانية إضافية (خيوط خضراء) */
+  #circuits{
+    position:absolute;inset:0;
+    pointer-events:none;
+    opacity:.55;
+  }
+  #circuits svg{width:100%;height:100%}
+
+  /* الحلقات النيون (الهولوغرام) */
+  #ring1{
+    position:absolute;left:50%;top:68%;
+    width:900px;height:900px;margin-left:-450px;margin-top:-450px;
+    border-radius:50%;
+    border:5px solid rgba(0,255,136,0.55);
+    box-shadow:0 0 90px rgba(0,255,136,0.55), inset 0 0 100px rgba(0,255,136,0.45);
+    pointer-events:none;
+  }
+  #ring2{
+    position:absolute;left:50%;top:68%;
+    width:560px;height:560px;margin-left:-280px;margin-top:-280px;
+    border-radius:50%;
+    border:4px dashed rgba(0,255,136,0.65);
+    box-shadow:0 0 50px rgba(0,255,136,0.5);
+    pointer-events:none;
+  }
+
+  /* الحالات العلوية */
+  #sysLeft,#sysRight{
+    position:absolute;top:30px;
+    color:#00ff88;font-size:30px;
+    text-shadow:0 0 16px #00ff88;
+    letter-spacing:2px;
+  }
+  #sysLeft{left:52px}
+  #sysRight{right:52px}
+
+  /* الهيدر */
+  #header{
+    position:absolute;top:56px;left:0;width:100%;
+    text-align:center;
+  }
+  #badge{
+    display:inline-block;
+    background:#ff1e2d;color:#fff;
+    font-family:Arial,sans-serif;font-weight:900;font-size:64px;
+    padding:12px 56px;border-radius:40px;
+    box-shadow:0 0 50px rgba(255,30,45,0.85);
+    letter-spacing:2px;
+  }
+  #title{
+    font-family:Arial,sans-serif;
+    font-size:92px;font-weight:900;color:#fff;
+    margin-top:10px;
+    text-shadow:0 0 22px rgba(0,255,136,0.45);
+    letter-spacing:4px;
+  }
+  #nexus{
+    font-family:monospace;
+    font-size:76px;font-weight:900;letter-spacing:12px;
+    color:#39ff88;margin-top:6px;
+    text-shadow:0 0 30px #39ff88;
+  }
+
+  /* مربع السجلات */
+  #logFrame{
+    position:absolute;
+    left:400px;top:462px;
+    width:1120px;height:406px;
+    border:4px solid #22ff77;
+    border-radius:26px;
+    background:rgba(2,14,10,0.88);
+    box-shadow:0 0 50px rgba(34,255,119,0.55);
+    overflow:hidden;
+  }
+  #log{
+    position:absolute;left:26px;top:20px;right:26px;bottom:20px;
+    overflow:hidden;
+    font-size:27px;line-height:1.4;
+    color:#e8fff3;white-space:pre-wrap;
+  }
+
+  /* شريط الحالة السفلي */
+  #statusFrame{
+    position:absolute;
+    left:730px;top:908px;
+    width:460px;height:70px;
+    border:4px solid #ff3b3b;
+    border-radius:16px;
+    background:rgba(120,20,20,0.9);
+    overflow:hidden;
+  }
+  #statusBar{
+    position:absolute;top:0;left:0;
+    width:100%;height:100%;
+    background:#ff3b3b;
+    transform-origin:left;
+    transform:scaleX(0);
+  }
+  #statusText{
+    position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:100%;text-align:center;
+    font-family:Arial,sans-serif;
+    font-size:32px;font-weight:900;color:#fff;
+    text-shadow:0 2px 8px #000;
+  }
+
+  /* ====== نافذة اختيار الحمولة ====== */
+  #pickerWrap{
+    position:absolute;left:0;top:0;width:100%;height:100%;
+    display:none;
+    background:rgba(2,10,8,0.88);
+    z-index:20;
+  }
+  #picker{
+    position:absolute;
+    left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    width:860px;
+    padding:38px 30px;
+    border:4px solid #22ff77;
+    border-radius:28px;
+    background:rgba(4,16,12,0.96);
+    box-shadow:0 0 60px rgba(34,255,119,0.45);
+    text-align:center;
+  }
+  #picker .ptitle{
+    font-size:30px;letter-spacing:8px;
+    color:#39ff88;text-transform:uppercase;
+    margin-bottom:12px;
+    text-shadow:0 0 22px #39ff88;
+  }
+  #picker .pinfo{
+    font-size:22px;color:#d8ffe8;
+    margin-bottom:28px;
+    line-height:1.4;
+  }
+  #picker .btns{
+    display:flex;gap:22px;justify-content:center;
+  }
+  .btn{
+    flex:1;max-width:300px;
+    min-height:96px;
+    border:4px solid #22ff77;
+    border-radius:22px;
+    background:rgba(0,255,136,0.12);
+    color:#39ff88;
+    font-family:monospace;
+    font-size:34px;font-weight:900;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    cursor:pointer;
+    text-shadow:0 0 14px #39ff88;
+    transition:0.18s;
+  }
+  .btn:hover,.btn:focus{
+    background:rgba(0,255,136,0.26);
+    box-shadow:0 0 34px rgba(0,255,136,0.6);
+    outline:none;
+  }
+  .btn.ghost{
+    border-color:#ff3b3b;
+    color:#ff6b6b;
+    background:rgba(255,59,59,0.1);
+    text-shadow:0 0 14px #ff3b3b;
+  }
+  .btn.ghost:hover,.btn.ghost:focus{
+    background:rgba(255,59,59,0.24);
+    box-shadow:0 0 34px rgba(255,59,59,0.5);
+  }
+  .btn:disabled{
+    opacity:0.3;
+    cursor:not-allowed;
+  }
+
+  #note{
+    margin-top:20px;
+    font-size:20px;
+    color:#8fbfa8;
+    letter-spacing:2px;
+    min-height:24px;
+  }
+
+  #failMsg{
+    position:absolute;left:0;top:0;width:100%;height:100%;
+    display:none;
+    background:rgba(2,10,8,0.94);
+    z-index:25;
+    text-align:center;
+  }
+  #failMsg div{
+    position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);
+    font-size:40px;color:#ff6678;
+    line-height:1.4;
+    text-shadow:0 0 20px rgba(255,102,120,0.55);
+    width:80%;
+  }
+</style>
 </head>
 <body>
-<div id="w">
-  <div class="brand">
-   
-  </div>
-  <div class="row"><span class="lbl">Firmware</span><span class="val" id="v-fw">detecting...</span></div>
-  <div class="row"><span class="lbl">Support</span><span class="val" id="v-sup">&mdash;</span></div>
-  <div class="row"><span class="lbl">Status</span><span class="val" id="v-st">detecting firmware...</span></div>
-  <div class="row"><span class="lbl">Cache</span><span class="val" id="v-cache">&mdash;</span></div>
-  <hr>
 
-  <div id="picker">
-    <div class="ptitle" id="picker-title">Ready</div>
-    <div class="btns" id="btn-container"></div>
+<div id="stage">
+  <div id="grid"></div>
+
+  <!-- خطوط سيبرانية خضراء -->
+  <div id="circuits">
+    <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <g stroke="#00ff88" stroke-opacity="0.35" stroke-width="2" fill="none">
+        <path d="M0 240 H260 L330 310 H520"/>
+        <path d="M0 780 H220 L310 690 H490"/>
+        <path d="M1920 240 H1660 L1590 310 H1400"/>
+        <path d="M1920 780 H1700 L1610 690 H1430"/>
+        <path d="M330 310 L330 470"/>
+        <path d="M1590 310 L1590 470"/>
+        <path d="M310 690 L310 560"/>
+        <path d="M1610 690 L1610 560"/>
+        <circle cx="520" cy="310" r="6" fill="#00ff88" fill-opacity="0.5"/>
+        <circle cx="490" cy="690" r="6" fill="#00ff88" fill-opacity="0.5"/>
+        <circle cx="1400" cy="310" r="6" fill="#00ff88" fill-opacity="0.5"/>
+        <circle cx="1430" cy="690" r="6" fill="#00ff88" fill-opacity="0.5"/>
+        <circle cx="240" cy="860" r="110" stroke-opacity="0.25"/>
+        <circle cx="240" cy="860" r="72" stroke-dasharray="14 10" stroke-opacity="0.3"/>
+        <circle cx="1680" cy="860" r="110" stroke-opacity="0.25"/>
+        <circle cx="1680" cy="860" r="72" stroke-dasharray="14 10" stroke-opacity="0.3"/>
+      </g>
+    </svg>
   </div>
-  <div id="note"></div>
+
+  <div id="ring1"></div>
+  <div id="ring2"></div>
+
+  <div id="sysLeft">◉ SYSTEM: ONLINE</div>
+  <div id="sysRight">NEXUS CORE ACTIVE ◉</div>
+
+  <div id="header">
+    <div id="badge">MANSOOR0X</div>
+    <div id="title">NEXUS</div>
+    <div id="nexus">[ PS4 WEBKIT ]</div>
+  </div>
+
+  <div id="logFrame">
+    <div id="log"></div>
+  </div>
+
+  <div id="statusFrame">
+    <div id="statusBar"></div>
+    <div id="statusText">Starting...</div>
+  </div>
+
+  <div id="pickerWrap">
+    <div id="picker">
+      <div class="ptitle" id="pickerTitle">Select Payload</div>
+      <div class="pinfo" id="pickerInfo">Firmware: detecting...</div>
+      <div class="btns" id="btnContainer"></div>
+      <div id="note"></div>
+    </div>
+  </div>
+
+  <div id="failMsg"><div>Unsupported firmware.<br>Restart your console.</div></div>
 </div>
 
 <script>
 (function () {
-    function $(id) { return document.getElementById(id); }
-    function set(id, txt, cls) {
-        var e = $(id);
-        if (e) {
-            e.textContent = txt;
-            e.className = "val" + (cls ? " " + cls : "");
-        }
+  var stage = document.getElementById("stage");
+  var logEl = document.getElementById("log");
+  var statusBar = document.getElementById("statusBar");
+  var statusText = document.getElementById("statusText");
+  var pickerWrap = document.getElementById("pickerWrap");
+  var pickerTitle = document.getElementById("pickerTitle");
+  var pickerInfo = document.getElementById("pickerInfo");
+  var btnContainer = document.getElementById("btnContainer");
+  var note = document.getElementById("note");
+  var failMsg = document.getElementById("failMsg");
+
+  /* تحجيم 1920×1080 ليملأ الشاشة */
+  function resize() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = "scale(" + s + ")";
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  /* سجل حي */
+  function uiLog(msg, type) {
+    var line = document.createElement("div");
+    if (type === "error") line.style.color = "#ff5c6c";
+    else if (type === "success") line.style.color = "#5dff9b";
+    else if (type === "warning") line.style.color = "#ffe66d";
+    else line.style.color = "#e8fff3";
+    line.textContent = msg;
+    logEl.appendChild(line);
+    while (logEl.childNodes.length > 12) logEl.removeChild(logEl.firstChild);
+  }
+  window.uiLog = uiLog;
+
+  /* شريط الحالة */
+  function updateProgress(p, msg) {
+    statusBar.style.transform = "scaleX(" + Math.max(0, Math.min(100, p)) / 100 + ")";
+    if (msg) statusText.textContent = msg;
+  }
+  window.updateProgress = updateProgress;
+
+  /* ===== منطق WebKit Loader ===== */
+  var params = new URLSearchParams(location.search);
+  var SUPPORTED = {
+    1001:1,1100:1,1150:1,1152:1,1200:1,1202:1,
+    1250:1,1252:1,
+    1300:1,1302:1,1304:1,1350:1,1352:1,
+    1400:1,1402:1,1404:1
+  };
+
+  var CHAINS = [
+    { key:"10.01 - 12.02", min:1001, max:1202, name:"LAPSE" },
+    { key:"12.50 - 12.52", min:1250, max:1252, name:"POOPS" },
+    { key:"13.00 - 13.52", min:1300, max:1352, name:"JB" },
+    { key:"14.00 - 14.02", min:1400, max:1402, name:"AFTERGLOW" },
+    { key:"14.04",         min:1404, max:1404, name:"AFUNIX" }
+  ];
+
+  var key = null, fwnum = null;
+  var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+  if (m) {
+    var ms = parseInt(m[2],16).toString(16);
+    if (ms.length < 2) ms = "0" + ms;
+    key = m[1] + "." + ms;
+    fwnum = parseInt(m[1],10)*100 + parseInt(ms,10);
+  }
+
+  var forced = params.get("force") === "1";
+  var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
+
+  var chain = null;
+  if (fwnum !== null) {
+    for (var i=0;i<CHAINS.length;i++){
+      if (fwnum >= CHAINS[i].min && fwnum <= CHAINS[i].max) { chain = CHAINS[i]; break; }
     }
-    function setState(t, c) {
-        var cls = c === "warn" ? "warn" : c === "bad" ? "err" : c === "ok" ? "ok" : "";
-        set("v-st", t, cls);
+  }
+
+  uiLog("MANSOOR0X NEXUS Loader v1.0", "success");
+  uiLog("FW: " + (key || "unknown"));
+
+  if (!key) {
+    uiLog("Not a PlayStation 4", "error");
+    updateProgress(0, "Aborted");
+    return;
+  }
+
+  if (!supported) {
+    uiLog("Unsupported firmware " + key, "error");
+    pickerWrap.style.display = "block";
+    pickerTitle.textContent = "UNSUPPORTED";
+    pickerInfo.textContent = "FW " + key + " is not supported by this build.";
+    var b = document.createElement("button");
+    b.className = "btn ghost";
+    b.textContent = "RUN ANYWAY";
+    b.onclick = function () { go(); };
+    btnContainer.appendChild(b);
+    b.focus();
+    return;
+  }
+
+  uiLog("Chain selected: " + (chain ? chain.name : "unknown"), "success");
+  updateProgress(10, "Ready");
+
+  showPicker();
+
+  function showPicker() {
+    pickerWrap.style.display = "block";
+    pickerTitle.textContent = "Select Payload";
+    pickerInfo.textContent = "FW " + key + " • Chain " + (chain ? chain.name : "—");
+
+    var btnGH = document.createElement("button");
+    btnGH.className = "btn";
+    btnGH.textContent = "GoldHEN";
+    btnGH.onclick = function () { go("goldhen"); };
+
+    var btnHen = document.createElement("button");
+    btnHen.className = "btn ghost";
+    btnHen.textContent = "HEN";
+    btnHen.onclick = function () { go("hen"); };
+
+    btnContainer.appendChild(btnGH);
+    btnContainer.appendChild(btnHen);
+
+    btnGH.focus();
+
+    function nav(e) {
+      var f = document.activeElement;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        if (f === btnGH) btnHen.focus();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (f === btnHen) btnGH.focus();
+      }
     }
-    function setCache(t, ok) {
-        set("v-cache", t, ok ? "ok" : "dim");
-    }
+    btnGH.addEventListener("keydown", nav);
+    btnHen.addEventListener("keydown", nav);
+  }
 
-    var params = new URLSearchParams(location.search);
-    /* Every row js/ps4_offsets.js carries, and which kernel stage drives it:
-         10.01-12.02  lapse      (js/chain_lapse.js, 11.52 aliases 11.50)
-         12.50-12.52  poops      (js/chain_poops.js)
-         13.00-13.52  this page  (js/jb.js)
-         14.00-14.02  afterglow  (js/afterglow.js, 14.02 uses goldhen_1402.bin / hen_1404.bin)
-         14.04        afunix     (js/chain_afunix.js + js/stages/, goldhen_1404.bin / hen_1404.bin)
-       13.00 is not poops here: its row has the full kernel table and is
-       proven through the aio chain this page already runs.
-       12.20-12.49 are absent on purpose -- lapse ends at 12.02 and poops
-       starts at 12.50, so nothing drives them. */
-    var SUPPORTED = {
-        1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
-        1250: 1, 1252: 1,
-        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1, 1400: 1, 1402: 1, 1404: 1,
-    };
+  function go(payload) {
+    uiLog("Loading jailbreak (" + (payload || "auto") + ")...", "warning");
+    updateProgress(30, "Loading jailbreak...");
 
-    var key = null, fwnum = null;
-    var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
-    if (m) {
-        var ms = parseInt(m[2], 16).toString(16);
-        if (ms.length < 2) ms = "0" + ms;
-        key = m[1] + "." + ms;
-        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
-    }
+    var options = new URLSearchParams(location.search || location.hash.slice(1));
+    if (payload) options.set("payload", payload);
+    if (chain) options.set("chain", chain.name);
+    var query = options.toString();
 
-    var forced = params.get("force") === "1";
-    var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
+    setTimeout(function () {
+      location.replace("load.html" + (query ? "#" + query : ""));
+    }, 600);
+  }
 
-    set("v-fw", key || "Not a PS4", key ? "ok" : "err");
-    set("v-sup", supported ? "Supported" : "Not supported", supported ? "ok" : "err");
+  /* AppCache */
+  var ac = window.applicationCache;
+  if (ac) {
+    ac.addEventListener("cached", function () { uiLog("Offline cache ready", "success"); });
+    ac.addEventListener("updateready", function () {
+      try { ac.swapCache(); } catch (e) {}
+      uiLog("Cache updated — reloading...", "warning");
+      setTimeout(function () { location.reload(); }, 800);
+    });
+  }
 
-    function go(payload) {
-        setState("Loading jailbreak...", "warn");
-        var options = new URLSearchParams(location.search || location.hash.slice(1));
-        if (payload) options.set("payload", payload);
-        var query = options.toString();
-        location.replace("load.html" + (query ? "#" + query : ""));
-    }
-
-    function showPicker(isSupported) {
-        var picker = $("picker");
-        var container = $("btn-container");
-        var ptitle = $("picker-title");
-
-        picker.style.display = "block";
-        container.innerHTML = "";
-
-        if (!isSupported) {
-            setState("Unsupported firmware", "err");
-            ptitle.textContent = "Unsupported (" + (key || "unknown") + ")";
-
-            var btn = document.createElement("button");
-            btn.className = "btn ghost";
-            btn.textContent = "Run Anyway";
-            btn.onclick = function () { go(); };
-            container.appendChild(btn);
-            btn.focus();
-        } else {
-            setState("Ready", "ok");
-            ptitle.textContent = "Choose Payload (Press X)";
-
-            /* ── GoldHEN (default, always focused first) ── */
-            var btnGH = document.createElement("button");
-            btnGH.className = "btn";
-            btnGH.textContent = "GoldHEN";
-            btnGH.setAttribute("tabindex", "1");
-            btnGH.onclick = function () { go("goldhen"); };
-
-            /* ── HEN (only reachable by navigating right / sliding pad) ── */
-            var btnHen = document.createElement("button");
-            btnHen.className = "btn ghost";
-            btnHen.textContent = "HEN";
-            btnHen.setAttribute("tabindex", "2");
-            btnHen.onclick = function () { go("hen"); };
-
-            container.appendChild(btnGH);
-            container.appendChild(btnHen);
-
-            /*
-             * Focus GoldHEN immediately. Pressing X on the PS4 controller
-             * fires the focused button immediately.
-             */
-            btnGH.focus();
-
-            var note = $("note");
-            if (note) { note.textContent = ""; }
-
-            /*
-             * Keyboard trap: arrow-key / D-pad navigation between
-             * the two buttons so the PS4 controller works correctly.
-             */
-            function handleNav(e) {
-                var focused = document.activeElement;
-                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                    e.preventDefault();
-                    if (focused === btnGH && !btnHen.disabled) { btnHen.focus(); }
-                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                    e.preventDefault();
-                    if (focused === btnHen && !btnGH.disabled) { btnGH.focus(); }
-                }
-            }
-
-            btnGH.addEventListener("keydown", handleNav);
-            btnHen.addEventListener("keydown", handleNav);
-        }
-    }
-
-    function promptReload() {
-        setState("Update Ready", "warn");
-        var picker = $("picker");
-        var container = $("btn-container");
-        var ptitle = $("picker-title");
-
-        picker.style.display = "block";
-        ptitle.textContent = "Cache Updated";
-        container.innerHTML = "";
-
-        var btn = document.createElement("button");
-        btn.className = "btn";
-        btn.textContent = "Reload Page";
-        btn.onclick = function () { location.reload(); };
-        container.appendChild(btn);
-        btn.focus();
-    }
-
-    var ac = window.applicationCache;
-
-    function cacheReady() {
-        setCache("cached -- offline ready", true);
-        showPicker(supported);
-    }
-    function cacheError() {
-        if (ac.status === ac.IDLE) return cacheReady();
-        setCache("cache unavailable -- reconnect and reload", false);
-        showPicker(supported);
-    }
-    function cacheUpdated() {
-        try { ac.swapCache(); } catch (e) {}
-        setCache("update downloaded", true);
-        promptReload();
-    }
-    function cacheDownloading() {
-        setCache("caching for offline...", false);
-        $("picker").style.display = "none";
-    }
-
-    if (!ac) {
-        setCache("offline caching not supported", false);
-        showPicker(supported);
-    } else {
-        ac.addEventListener("downloading", cacheDownloading, false);
-        ac.addEventListener("progress", function (e) {
-            if (e && e.total) setCache("caching " + Math.round(e.loaded / e.total * 100) + "%", false);
-        }, false);
-        ac.addEventListener("cached",      cacheReady,    false);
-        ac.addEventListener("noupdate",    cacheReady,    false);
-        ac.addEventListener("updateready", cacheUpdated,  false);
-        ac.addEventListener("error",       cacheError,    false);
-        ac.addEventListener("obsolete",    cacheError,    false);
-
-        if      (ac.status === ac.UPDATEREADY)  cacheUpdated();
-        else if (ac.status === ac.IDLE)         cacheReady();
-        else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
-        else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
-        else setCache("checking cache...", false);
-    }
+  window.hideUI = function () { stage.style.display = "none"; };
 })();
 </script>
 </body>

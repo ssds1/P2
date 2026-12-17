@@ -3,450 +3,509 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>MANSOOR0X NEXUS — PS4 WebKit Loader</title>
+<title>MANSOOR0X — PS4 Loader</title>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root{
+    --ink:#0a0505;
+    --ink-2:#140a08;
+    --blood:#a3161b;
+    --blood-2:#7a0f13;
+    --gold:#c9a24a;
+    --gold-2:#8a6a25;
+    --paper:#f2e8d5;
+    --dim:#8b7d6b;
+  }
+
   html,body{
     width:100%;height:100%;overflow:hidden;
     background:#000;
-    color:#d8ffe8;
-    font-family:"Courier New",Courier,monospace;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    color:var(--paper);
+    font-family:"Georgia","Times New Roman",serif;
   }
 
-  /* الحاوية الرئيسية مستطيلة 16:9 دائماً */
+  /* المشهد الرئيسي */
   #stage{
-    position:relative;
-    aspect-ratio:16 / 9;
-    width:min(100vw, calc(100vh * 16 / 9));
-    height:min(100vh, calc(100vw * 9 / 16));
+    position:fixed;inset:0;
+    width:100vw;height:100vh;
     overflow:hidden;
-    background-color:#031a12;
-    background-image:
-      radial-gradient(circle at 50% 62%,
-        rgba(0,255,136,0.38) 0%,
-        rgba(0,120,70,0.28) 35%,
-        rgba(2,22,16,0.95) 70%,
-        #000 100%);
-    box-shadow:0 0 80px rgba(0,255,136,0.2);
+    background:
+      radial-gradient(ellipse at 50% 20%, #2a0b0a 0%, #120505 45%, #050202 100%);
   }
 
-  #grid{
-    position:absolute;inset:0;
-    background-image:
-      linear-gradient(rgba(0,255,136,0.16) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,255,136,0.16) 1px, transparent 1px);
-    background-size:3.3% 5.9%;
-    opacity:.8;
+  /* ضباب ياباني متحرك */
+  #fog{
+    position:absolute;inset:-20%;
+    background:
+      radial-gradient(ellipse at 20% 60%, rgba(255,220,180,0.05), transparent 50%),
+      radial-gradient(ellipse at 80% 40%, rgba(200,60,60,0.06), transparent 55%),
+      radial-gradient(ellipse at 50% 80%, rgba(255,255,255,0.03), transparent 60%);
+    animation:fogmove 30s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+  @keyframes fogmove{
+    from{transform:translate(-4%,0)}
+    to{transform:translate(4%,-2%)}
+  }
+
+  /* شمس / قمر أحمر خلفي */
+  #sun{
+    position:absolute;
+    left:50%;top:22%;
+    width:38vh;height:38vh;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    background:radial-gradient(circle, #c4281f 0%, #7a0f13 45%, transparent 72%);
+    opacity:.55;
+    filter:blur(2px);
     pointer-events:none;
   }
 
-  #circuits{position:absolute;inset:0;pointer-events:none;opacity:.55}
-  #circuits svg{width:100%;height:100%}
-
-  /* الحلقات */
-  #ring1,#ring2{
-    position:absolute;left:50%;top:68%;
-    border-radius:50%;pointer-events:none;
-  }
-  #ring1{
-    width:46.8%;height:46.8%;
-    transform:translate(-50%,-50%);
-    border:0.25vw solid rgba(0,255,136,0.55);
-    box-shadow:0 0 6vw rgba(0,255,136,0.55), inset 0 0 7vw rgba(0,255,136,0.45);
-  }
-  #ring2{
-    width:29.1%;height:29.1%;
-    transform:translate(-50%,-50%);
-    border:0.2vw dashed rgba(0,255,136,0.65);
-    box-shadow:0 0 3.5vw rgba(0,255,136,0.5);
-  }
-
-  /* الحالات العلوية */
-  #sysLeft,#sysRight{
-    position:absolute;top:2.8%;
-    color:#00ff88;
-    font-size:1.55vw;
-    text-shadow:0 0 0.8vw #00ff88;
-    letter-spacing:0.15em;
-  }
-  #sysLeft{left:2.7%}
-  #sysRight{right:2.7%}
-
-  /* الهيدر */
-  #header{
-    position:absolute;top:5.2%;left:0;width:100%;
-    text-align:center;
-  }
-  #badge{
-    display:inline-block;
-    background:#ff1e2d;color:#fff;
-    font-family:Arial,sans-serif;font-weight:900;
-    font-size:3.3vw;
-    padding:0.6vw 2.9vw;border-radius:2.1vw;
-    box-shadow:0 0 2.6vw rgba(255,30,45,0.85);
-    letter-spacing:0.1vw;
-  }
-  #title{
-    font-family:Arial,sans-serif;font-weight:900;color:#fff;
-    font-size:4.8vw;
-    margin-top:0.5vw;
-    text-shadow:0 0 1.2vw rgba(0,255,136,0.45);
-    letter-spacing:0.2vw;
-  }
-  #nexus{
-    font-family:monospace;font-weight:900;
-    font-size:3.75vw;
-    letter-spacing:0.5vw;
-    color:#39ff88;margin-top:0.3vw;
-    text-shadow:0 0 1.6vw #39ff88;
-  }
-
-  /* مربع السجلات */
-  #logFrame{
-    position:absolute;
-    left:50%;top:47.5%;
-    transform:translateX(-50%);
-    width:58.3%;
-    height:34.5%;
-    border:0.2vw solid #22ff77;
-    border-radius:1.3vw;
-    background:rgba(2,14,10,0.88);
-    box-shadow:0 0 2.6vw rgba(34,255,119,0.55);
-    overflow:hidden;
-  }
-  #log{
-    position:absolute;inset:1.8vw 1.4vw;
-    overflow:hidden;
-    font-size:1.35vw;
-    line-height:1.4;
-    color:#e8fff3;white-space:pre-wrap;
-  }
-
-  /* شريط الحالة */
-  #statusFrame{
-    position:absolute;
-    left:50%;bottom:5%;
-    transform:translateX(-50%);
-    width:24%;
-    height:6.5%;
-    border:0.2vw solid #ff3b3b;
-    border-radius:0.8vw;
-    background:rgba(120,20,20,0.9);
-    overflow:hidden;
-  }
-  #statusBar{
-    position:absolute;top:0;left:0;
-    width:100%;height:100%;
-    background:#ff3b3b;
-    transform-origin:left;
-    transform:scaleX(0);
-  }
-  #statusText{
-    position:absolute;top:50%;left:50%;
-    transform:translate(-50%,-50%);
-    width:100%;text-align:center;
-    font-family:Arial,sans-serif;
-    font-size:1.65vw;
-    font-weight:900;color:#fff;
-    text-shadow:0 0.1vw 0.4vw #000;
-  }
-
-  /* نافذة اختيار الحمولة */
-  #pickerWrap{
+  /* أوراق/ريش متساقطة */
+  #leaves{
     position:absolute;inset:0;
-    display:none;
-    background:rgba(2,10,8,0.88);
-    z-index:20;
+    pointer-events:none;
+    overflow:hidden;
   }
-  #picker{
-    position:absolute;left:50%;top:50%;
+  .leaf{
+    position:absolute;
+    width:10px;height:14px;
+    background:linear-gradient(135deg,#8a1a1a,#3a0808);
+    border-radius:80% 0 80% 0;
+    opacity:.55;
+    animation:fall linear infinite;
+    filter:drop-shadow(0 0 2px rgba(0,0,0,.5));
+  }
+  @keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0deg);opacity:0}
+    10%{opacity:.6}
+    100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+  }
+
+  /* شريط علوي */
+  #topbar{
+    position:absolute;top:0;left:0;right:0;
+    display:flex;align-items:center;
+    padding:18px 26px;
+    gap:14px;
+    font-size:12px;
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    color:var(--gold);
+    text-shadow:0 0 8px rgba(201,162,74,.4);
+    z-index:3;
+  }
+  #topbar .emblem{
+    width:26px;height:26px;
+    border:1px solid var(--gold);
+    transform:rotate(45deg);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 14px rgba(201,162,74,.35);
+  }
+  #topbar .emblem:after{
+    content:"";
+    width:8px;height:8px;background:var(--blood);
+    transform:rotate(-45deg);
+  }
+  #topbar .spacer{flex:1}
+  #topbar .dim{color:var(--dim);letter-spacing:.2em;font-size:11px}
+
+  /* العنوان الرئيسي */
+  #hero{
+    position:absolute;
+    left:50%;top:38%;
     transform:translate(-50%,-50%);
-    width:44.8%;
-    padding:2vw 1.6vw;
-    border:0.2vw solid #22ff77;
-    border-radius:1.4vw;
-    background:rgba(4,16,12,0.96);
-    box-shadow:0 0 3vw rgba(34,255,119,0.45);
+    text-align:center;
+    z-index:3;
+  }
+  #hero .kicker{
+    font-size:13px;
+    letter-spacing:.6em;
+    color:var(--dim);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  #hero .title{
+    font-family:"Georgia",serif;
+    font-size:clamp(42px,7vw,96px);
+    font-weight:900;
+    letter-spacing:.08em;
+    color:var(--paper);
+    text-shadow:
+      0 0 30px rgba(201,162,74,.35),
+      0 4px 0 rgba(0,0,0,.6);
+    line-height:1;
+  }
+  #hero .title span{color:var(--blood)}
+  #hero .sub{
+    margin-top:10px;
+    font-size:14px;
+    letter-spacing:.3em;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+  #hero .line{
+    width:120px;height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin:14px auto 0;
+  }
+
+  /* لوحة النمط (مثل لفافة) */
+  #panel{
+    position:absolute;
+    left:50%;bottom:14%;
+    transform:translateX(-50%);
+    width:min(64vw,720px);
+    padding:18px 22px;
+    background:
+      linear-gradient(180deg, rgba(20,8,8,.9), rgba(8,3,3,.92));
+    border:1px solid rgba(201,162,74,.35);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.6),
+      0 0 40px rgba(163,22,27,.25),
+      inset 0 0 30px rgba(0,0,0,.6);
+    z-index:3;
+  }
+  #panel:before,#panel:after{
+    content:"";
+    position:absolute;
+    top:0;bottom:0;
+    width:6px;
+    background:linear-gradient(180deg,var(--gold-2),var(--gold),var(--gold-2));
+    opacity:.6;
+  }
+  #panel:before{left:-2px}
+  #panel:after{right:-2px}
+
+  .row{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:14px;
+    padding:9px 4px;
+    border-bottom:1px solid rgba(201,162,74,.15);
+    font-size:13px;
+  }
+  .row:last-child{border-bottom:0}
+  .row .lbl{
+    color:var(--dim);
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    font-size:11px;
+  }
+  .row .val{
+    color:var(--paper);
+    font-weight:bold;
+    letter-spacing:.05em;
+  }
+  .val.ok{color:#e8c96a}
+  .val.warn{color:#f0b85a}
+  .val.err{color:#ff6a6a}
+  .val.dim{color:var(--dim)}
+
+  /* اختيار الحمولة */
+  #picker{
+    display:none;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(201,162,74,.2);
     text-align:center;
   }
-  #picker .ptitle{
-    font-size:1.55vw;
-    letter-spacing:0.4vw;
-    color:#39ff88;text-transform:uppercase;
-    margin-bottom:0.6vw;
-    text-shadow:0 0 1.2vw #39ff88;
+  .ptitle{
+    font-size:11px;
+    letter-spacing:.4em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:12px;
   }
-  #picker .pinfo{
-    font-size:1.15vw;
-    color:#d8ffe8;
-    margin-bottom:1.4vw;
-    line-height:1.4;
-  }
-  #picker .btns{
-    display:flex;gap:1.2vw;justify-content:center;
+  .btns{
+    display:flex;gap:14px;justify-content:center;
   }
   .btn{
-    flex:1;max-width:15.6vw;
-    height:4.8vw;
-    border:0.2vw solid #22ff77;
-    border-radius:1.1vw;
-    background:rgba(0,255,136,0.12);
-    color:#39ff88;
-    font-family:monospace;
-    font-size:1.75vw;font-weight:900;
-    letter-spacing:0.2vw;
-    text-transform:uppercase;cursor:pointer;
-    text-shadow:0 0 0.7vw #39ff88;
-    transition:0.18s;
+    flex:1;max-width:220px;
+    padding:14px 10px;
+    background:linear-gradient(180deg, #1a0808, #0a0303);
+    border:1px solid var(--blood);
+    color:var(--paper);
+    font-family:"Georgia",serif;
+    font-size:13px;
+    font-weight:bold;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    cursor:pointer;
+    position:relative;
+    transition:.2s;
+    box-shadow:0 0 0 1px rgba(0,0,0,.6), inset 0 0 20px rgba(163,22,27,.2);
   }
   .btn:hover,.btn:focus{
-    background:rgba(0,255,136,0.26);
-    box-shadow:0 0 1.8vw rgba(0,255,136,0.6);
+    background:linear-gradient(180deg, #3a0a0a, #1a0505);
+    border-color:var(--gold);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.6),
+      inset 0 0 30px rgba(201,162,74,.25),
+      0 0 24px rgba(201,162,74,.35);
     outline:none;
+    transform:translateY(-2px);
   }
   .btn.ghost{
-    border-color:#ff3b3b;color:#ff6b6b;
-    background:rgba(255,59,59,0.1);
-    text-shadow:0 0 0.7vw #ff3b3b;
+    background:linear-gradient(180deg, #0a0a0a, #050505);
+    border-color:var(--dim);
+    color:var(--dim);
   }
   .btn.ghost:hover,.btn.ghost:focus{
-    background:rgba(255,59,59,0.24);
-    box-shadow:0 0 1.8vw rgba(255,59,59,0.5);
+    border-color:var(--paper);
+    color:var(--paper);
+    box-shadow:0 0 20px rgba(255,255,255,.15);
   }
-  .btn:disabled{opacity:0.3;cursor:not-allowed}
 
+  /* الحالة السفلية */
   #note{
-    margin-top:1vw;
-    font-size:1vw;
-    color:#8fbfa8;letter-spacing:0.1vw;min-height:1.2vw;
+    margin-top:10px;
+    font-size:10px;
+    letter-spacing:.25em;
+    color:var(--dim);
+    text-transform:uppercase;
+    text-align:center;
+    min-height:14px;
   }
 
-  #failMsg{
-    position:absolute;inset:0;display:none;
-    background:rgba(2,10,8,0.94);
-    z-index:25;text-align:center;
-  }
-  #failMsg div{
-    position:absolute;left:50%;top:50%;
-    transform:translate(-50%,-50%);
-    font-size:2.1vw;
-    color:#ff6678;line-height:1.4;
-    text-shadow:0 0 1vw rgba(255,102,120,0.55);
-    width:80%;
+  @media (max-width:640px){
+    #panel{width:88vw;bottom:8%}
+    #hero{top:34%}
   }
 </style>
 </head>
 <body>
 
 <div id="stage">
-  <div id="grid"></div>
+  <div id="fog"></div>
+  <div id="sun"></div>
+  <div id="leaves"></div>
 
-  <div id="circuits">
-    <svg viewBox="0 0 1920 1080" preserveAspectRatio="none">
-      <g stroke="#00ff88" stroke-opacity="0.35" stroke-width="2" fill="none">
-        <path d="M0 240 H260 L330 310 H520"/>
-        <path d="M0 780 H220 L310 690 H490"/>
-        <path d="M1920 240 H1660 L1590 310 H1400"/>
-        <path d="M1920 780 H1700 L1610 690 H1430"/>
-        <circle cx="520" cy="310" r="6" fill="#00ff88" fill-opacity="0.5"/>
-        <circle cx="490" cy="690" r="6" fill="#00ff88" fill-opacity="0.5"/>
-        <circle cx="1400" cy="310" r="6" fill="#00ff88" fill-opacity="0.5"/>
-        <circle cx="1430" cy="690" r="6" fill="#00ff88" fill-opacity="0.5"/>
-        <circle cx="240" cy="860" r="110" stroke-opacity="0.25"/>
-        <circle cx="240" cy="860" r="72" stroke-dasharray="14 10" stroke-opacity="0.3"/>
-        <circle cx="1680" cy="860" r="110" stroke-opacity="0.25"/>
-        <circle cx="1680" cy="860" r="72" stroke-dasharray="14 10" stroke-opacity="0.3"/>
-      </g>
-    </svg>
+  <div id="topbar">
+    <div class="emblem"></div>
+    <div>MANSOOR0X</div>
+    <div class="spacer"></div>
+    <div class="dim">PS4 • WEBKIT</div>
   </div>
 
-  <div id="ring1"></div>
-  <div id="ring2"></div>
-
-  <div id="sysLeft">◉ SYSTEM: ONLINE</div>
-  <div id="sysRight">NEXUS CORE ACTIVE ◉</div>
-
-  <div id="header">
-    <div id="badge">MANSOOR0X</div>
-    <div id="title">NEXUS</div>
-    <div id="nexus">[ PS4 WEBKIT ]</div>
+  <div id="hero">
+    <div class="kicker">The Path of the Ghost</div>
+    <div class="title">MANSOOR<span>0X</span></div>
+    <div class="sub">WebKit Loader</div>
+    <div class="line"></div>
   </div>
 
-  <div id="logFrame">
-    <div id="log"></div>
-  </div>
+  <div id="panel">
+    <div class="row"><span class="lbl">Firmware</span><span class="val" id="v-fw">detecting...</span></div>
+    <div class="row"><span class="lbl">Support</span><span class="val" id="v-sup">—</span></div>
+    <div class="row"><span class="lbl">Chain</span><span class="val" id="v-chain">—</span></div>
+    <div class="row"><span class="lbl">Status</span><span class="val" id="v-st">detecting firmware...</span></div>
+    <div class="row"><span class="lbl">Cache</span><span class="val" id="v-cache">—</span></div>
 
-  <div id="statusFrame">
-    <div id="statusBar"></div>
-    <div id="statusText">Starting...</div>
-  </div>
-
-  <div id="pickerWrap">
     <div id="picker">
-      <div class="ptitle" id="pickerTitle">Select Payload</div>
-      <div class="pinfo" id="pickerInfo">Firmware: detecting...</div>
-      <div class="btns" id="btnContainer"></div>
+      <div class="ptitle" id="picker-title">Choose Your Path</div>
+      <div class="btns" id="btn-container"></div>
       <div id="note"></div>
     </div>
   </div>
-
-  <div id="failMsg"><div>Unsupported firmware.<br>Restart your console.</div></div>
 </div>
 
 <script>
 (function () {
-  var logEl = document.getElementById("log");
-  var statusBar = document.getElementById("statusBar");
-  var statusText = document.getElementById("statusText");
-  var pickerWrap = document.getElementById("pickerWrap");
-  var pickerTitle = document.getElementById("pickerTitle");
-  var pickerInfo = document.getElementById("pickerInfo");
-  var btnContainer = document.getElementById("btnContainer");
-  var note = document.getElementById("note");
-  var failMsg = document.getElementById("failMsg");
-
-  function uiLog(msg, type) {
-    var line = document.createElement("div");
-    if (type === "error") line.style.color = "#ff5c6c";
-    else if (type === "success") line.style.color = "#5dff9b";
-    else if (type === "warning") line.style.color = "#ffe66d";
-    else line.style.color = "#e8fff3";
-    line.textContent = msg;
-    logEl.appendChild(line);
-    while (logEl.childNodes.length > 12) logEl.removeChild(logEl.firstChild);
-  }
-  window.uiLog = uiLog;
-
-  function updateProgress(p, msg) {
-    statusBar.style.transform = "scaleX(" + Math.max(0, Math.min(100, p)) / 100 + ")";
-    if (msg) statusText.textContent = msg;
-  }
-  window.updateProgress = updateProgress;
-
-  var params = new URLSearchParams(location.search);
-  var SUPPORTED = {
-    1001:1,1100:1,1150:1,1152:1,1200:1,1202:1,
-    1250:1,1252:1,
-    1300:1,1302:1,1304:1,1350:1,1352:1,
-    1400:1,1402:1,1404:1
-  };
-  var CHAINS = [
-    { key:"10.01 - 12.02", min:1001, max:1202, name:"LAPSE" },
-    { key:"12.50 - 12.52", min:1250, max:1252, name:"POOPS" },
-    { key:"13.00 - 13.52", min:1300, max:1352, name:"JB" },
-    { key:"14.00 - 14.02", min:1400, max:1402, name:"AFTERGLOW" },
-    { key:"14.04",         min:1404, max:1404, name:"AFUNIX" }
-  ];
-
-  var key = null, fwnum = null;
-  var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
-  if (m) {
-    var ms = parseInt(m[2],16).toString(16);
-    if (ms.length < 2) ms = "0" + ms;
-    key = m[1] + "." + ms;
-    fwnum = parseInt(m[1],10)*100 + parseInt(ms,10);
-  }
-
-  var forced = params.get("force") === "1";
-  var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
-
-  var chain = null;
-  if (fwnum !== null) {
-    for (var i=0;i<CHAINS.length;i++){
-      if (fwnum >= CHAINS[i].min && fwnum <= CHAINS[i].max) { chain = CHAINS[i]; break; }
+    function $(id) { return document.getElementById(id); }
+    function set(id, txt, cls) {
+        var e = $(id);
+        if (e) {
+            e.textContent = txt;
+            e.className = "val" + (cls ? " " + cls : "");
+        }
     }
-  }
-
-  uiLog("MANSOOR0X NEXUS Loader v1.0", "success");
-  uiLog("FW: " + (key || "unknown"));
-
-  if (!key) {
-    uiLog("Not a PlayStation 4", "error");
-    updateProgress(0, "Aborted");
-    return;
-  }
-
-  if (!supported) {
-    uiLog("Unsupported firmware " + key, "error");
-    pickerWrap.style.display = "block";
-    pickerTitle.textContent = "UNSUPPORTED";
-    pickerInfo.textContent = "FW " + key + " is not supported by this build.";
-    var b = document.createElement("button");
-    b.className = "btn ghost";
-    b.textContent = "RUN ANYWAY";
-    b.onclick = function () { go(); };
-    btnContainer.appendChild(b);
-    b.focus();
-    return;
-  }
-
-  uiLog("Chain selected: " + (chain ? chain.name : "unknown"), "success");
-  updateProgress(10, "Ready");
-
-  showPicker();
-
-  function showPicker() {
-    pickerWrap.style.display = "block";
-    pickerTitle.textContent = "Select Payload";
-    pickerInfo.textContent = "FW " + key + " • Chain " + (chain ? chain.name : "—");
-
-    var btnGH = document.createElement("button");
-    btnGH.className = "btn";
-    btnGH.textContent = "GoldHEN";
-    btnGH.onclick = function () { go("goldhen"); };
-
-    var btnHen = document.createElement("button");
-    btnHen.className = "btn ghost";
-    btnHen.textContent = "HEN";
-    btnHen.onclick = function () { go("hen"); };
-
-    btnContainer.appendChild(btnGH);
-    btnContainer.appendChild(btnHen);
-
-    btnGH.focus();
-
-    function nav(e) {
-      var f = document.activeElement;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-        e.preventDefault();
-        if (f === btnGH) btnHen.focus();
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-        e.preventDefault();
-        if (f === btnHen) btnGH.focus();
-      }
+    function setState(t, c) {
+        var cls = c === "warn" ? "warn" : c === "bad" ? "err" : c === "ok" ? "ok" : "";
+        set("v-st", t, cls);
     }
-    btnGH.addEventListener("keydown", nav);
-    btnHen.addEventListener("keydown", nav);
-  }
+    function setCache(t, ok) {
+        set("v-cache", t, ok ? "ok" : "dim");
+    }
 
-  function go(payload) {
-    uiLog("Loading jailbreak (" + (payload || "auto") + ")...", "warning");
-    updateProgress(30, "Loading jailbreak...");
+    /* أوراق الخريف المتساقطة */
+    (function leaves() {
+        var box = $("leaves");
+        for (var i = 0; i < 18; i++) {
+            var l = document.createElement("div");
+            l.className = "leaf";
+            l.style.left = (Math.random() * 100) + "%";
+            l.style.animationDuration = (8 + Math.random() * 10) + "s";
+            l.style.animationDelay = (Math.random() * 10) + "s";
+            l.style.opacity = 0.3 + Math.random() * 0.4;
+            l.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+            box.appendChild(l);
+        }
+    })();
 
-    var options = new URLSearchParams(location.search || location.hash.slice(1));
-    if (payload) options.set("payload", payload);
-    if (chain) options.set("chain", chain.name);
-    var query = options.toString();
+    var params = new URLSearchParams(location.search);
 
-    setTimeout(function () {
-      location.replace("load.html" + (query ? "#" + query : ""));
-    }, 600);
-  }
+    var SUPPORTED = {
+        1001: 1, 1100: 1, 1150: 1, 1152: 1, 1200: 1, 1202: 1,
+        1250: 1, 1252: 1,
+        1300: 1, 1302: 1, 1304: 1, 1350: 1, 1352: 1,
+        1400: 1, 1402: 1, 1404: 1
+    };
 
-  var ac = window.applicationCache;
-  if (ac) {
-    ac.addEventListener("cached", function () { uiLog("Offline cache ready", "success"); });
-    ac.addEventListener("updateready", function () {
-      try { ac.swapCache(); } catch (e) {}
-      uiLog("Cache updated — reloading...", "warning");
-      setTimeout(function () { location.reload(); }, 800);
-    });
-  }
+    var CHAINS = [
+        { key:"10.01 - 12.02", min:1001, max:1202, name:"LAPSE" },
+        { key:"12.50 - 12.52", min:1250, max:1252, name:"POOPS" },
+        { key:"13.00 - 13.52", min:1300, max:1352, name:"JB" },
+        { key:"14.00 - 14.02", min:1400, max:1402, name:"AFTERGLOW" },
+        { key:"14.04",         min:1404, max:1404, name:"AFUNIX" }
+    ];
 
-  window.hideUI = function () { document.getElementById("stage").style.display = "none"; };
+    var key = null, fwnum = null;
+    var m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/.exec(navigator.userAgent);
+    if (m) {
+        var ms = parseInt(m[2], 16).toString(16);
+        if (ms.length < 2) ms = "0" + ms;
+        key = m[1] + "." + ms;
+        fwnum = parseInt(m[1], 10) * 100 + parseInt(ms, 10);
+    }
+
+    var forced = params.get("force") === "1";
+    var supported = forced || (fwnum !== null && SUPPORTED[fwnum] === 1);
+
+    var chain = null;
+    if (fwnum !== null) {
+        for (var i = 0; i < CHAINS.length; i++) {
+            if (fwnum >= CHAINS[i].min && fwnum <= CHAINS[i].max) {
+                chain = CHAINS[i];
+                break;
+            }
+        }
+    }
+
+    set("v-fw", key || "Not a PS4", key ? "ok" : "err");
+    set("v-sup", supported ? "Supported" : "Not supported", supported ? "ok" : "err");
+    set("v-chain", chain ? chain.name : "—", chain ? "ok" : "dim");
+
+    function go(payload) {
+        setState("Loading...", "warn");
+        var options = new URLSearchParams(location.search || location.hash.slice(1));
+        if (payload) options.set("payload", payload);
+        if (chain) options.set("chain", chain.name);
+        var query = options.toString();
+        location.replace("load.html" + (query ? "#" + query : ""));
+    }
+
+    function showPicker(isSupported) {
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+
+        picker.style.display = "block";
+        container.innerHTML = "";
+
+        if (!isSupported) {
+            setState("Unsupported firmware", "bad");
+            ptitle.textContent = "The path is closed (" + (key || "unknown") + ")";
+
+            var btn = document.createElement("button");
+            btn.className = "btn ghost";
+            btn.textContent = "Run Anyway";
+            btn.onclick = function () { go(); };
+            container.appendChild(btn);
+            btn.focus();
+            return;
+        }
+
+        setState("Ready", "ok");
+        ptitle.textContent = "Choose Your Path";
+
+        var btnGH = document.createElement("button");
+        btnGH.className = "btn";
+        btnGH.textContent = "GoldHEN";
+        btnGH.setAttribute("tabindex", "1");
+        btnGH.onclick = function () { go("goldhen"); };
+
+        var btnHen = document.createElement("button");
+        btnHen.className = "btn ghost";
+        btnHen.textContent = "HEN";
+        btnHen.setAttribute("tabindex", "2");
+        btnHen.onclick = function () { go("hen"); };
+
+        container.appendChild(btnGH);
+        container.appendChild(btnHen);
+        btnGH.focus();
+
+        function handleNav(e) {
+            var focused = document.activeElement;
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                e.preventDefault();
+                if (focused === btnGH && !btnHen.disabled) btnHen.focus();
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                e.preventDefault();
+                if (focused === btnHen && !btnGH.disabled) btnGH.focus();
+            }
+        }
+        btnGH.addEventListener("keydown", handleNav);
+        btnHen.addEventListener("keydown", handleNav);
+    }
+
+    function promptReload() {
+        setState("Update Ready", "warn");
+        var picker = $("picker");
+        var container = $("btn-container");
+        var ptitle = $("picker-title");
+        picker.style.display = "block";
+        ptitle.textContent = "Cache Updated";
+        container.innerHTML = "";
+        var btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = "Reload Page";
+        btn.onclick = function () { location.reload(); };
+        container.appendChild(btn);
+        btn.focus();
+    }
+
+    var ac = window.applicationCache;
+
+    function cacheReady() {
+        setCache("cached — offline ready", true);
+        showPicker(supported);
+    }
+    function cacheError() {
+        if (ac && ac.status === ac.IDLE) return cacheReady();
+        setCache("cache unavailable — reconnect", false);
+        showPicker(supported);
+    }
+    function cacheUpdated() {
+        try { ac.swapCache(); } catch (e) {}
+        setCache("update downloaded", true);
+        promptReload();
+    }
+    function cacheDownloading() {
+        setCache("caching for offline...", false);
+        $("picker").style.display = "none";
+    }
+
+    if (!ac) {
+        setCache("offline caching not supported", false);
+        showPicker(supported);
+    } else {
+        ac.addEventListener("downloading", cacheDownloading, false);
+        ac.addEventListener("progress", function (e) {
+            if (e && e.total) setCache("caching " + Math.round(e.loaded / e.total * 100) + "%", false);
+        }, false);
+        ac.addEventListener("cached",      cacheReady,    false);
+        ac.addEventListener("noupdate",    cacheReady,    false);
+        ac.addEventListener("updateready", cacheUpdated,  false);
+        ac.addEventListener("error",       cacheError,    false);
+        ac.addEventListener("obsolete",    cacheError,    false);
+
+        if      (ac.status === ac.UPDATEREADY)  cacheUpdated();
+        else if (ac.status === ac.IDLE)         cacheReady();
+        else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
+        else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
+        else setCache("checking cache...", false);
+    }
 })();
 </script>
 </body>

@@ -197,6 +197,7 @@
     *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}
   }
 </style>
+<script src="js/i18n.js"></script>
 </head>
 <body>
 
@@ -209,23 +210,23 @@
     <div class="emblem"></div>
     <div>GHOST0X</div>
     <div class="spacer"></div>
-    <div class="dim">PS4 • GOLDHEN</div>
+    <div class="dim" data-i18n="topbar">PS4 • GOLDHEN</div>
   </div>
 
   <div id="hero">
-    <div class="kicker">The Path of the Ghost</div>
+    <div class="kicker" data-i18n="kicker">The Path of the Ghost</div>
     <div id="crown">
       <svg viewBox="0 0 48 28">
         <path d="M4 22 L12 8 L20 18 L24 4 L28 18 L36 8 L44 22 Z"/>
       </svg>
     </div>
     <div class="title">GHOST<span>0X</span></div>
-    <div class="sub">GoldHEN Loader</div>
+    <div class="sub" data-i18n="sub">GoldHEN Loader</div>
     <div class="line"></div>
   </div>
 
   <div id="spin"></div>
-  <div id="msg">Restart your console</div>
+  <div id="msg" data-i18n="restart_console">Restart your console</div>
 
   <div id="success">
     <div id="success-check">
@@ -233,15 +234,21 @@
         <polyline points="4,13 9,18 20,7" />
       </svg>
     </div>
-    <div id="success-label">GoldHEN Loaded</div>
-    <div id="success-sub">The Ghost has risen</div>
+    <div id="success-label" data-i18n="jb_success">Jailbreak Successful</div>
+    <div id="success-sub" data-i18n="success_sub">The Ghost has risen</div>
   </div>
 
   <div id="wrap"><div id="state"></div><div id="out"></div></div>
 </div>
 
 <script>
-/* أوراق الخريف */
+/* ====== i18n ====== */
+function T(key, vars) {
+  return (typeof window.grT === "function") ? window.grT(key, vars) : key;
+}
+if (typeof window.grApply === "function") window.grApply();
+
+/* ====== أوراق الخريف ====== */
 (function(){
   var box = document.getElementById("leaves");
   for (var i = 0; i < 18; i++) {
@@ -256,15 +263,15 @@
   }
 })();
 
-/* ====== نفس منطق load.html الأصلي 100% ====== */
+/* ====== منطق load.html الأصلي 100% ====== */
 var rawQuery = location.search || location.hash.slice(1);
 var urlParams = new URLSearchParams(rawQuery);
 var payload = urlParams.get("payload");
 if (payload === "hen" || payload === "goldhen") window.selectedPayload = payload;
 
-/* ✅ FIX: يدعم PS4 العادي و PS4 Pro
-   UA العادي:   "PlayStation 4 9.00"
-   UA الـ Pro:  "Playstation; Playstation 4/9.00"  أو  "PlayStation 4 Pro 11.00"
+/* ✅ يدعم PS4 العادي + PS4 Pro
+   عادي: "PlayStation 4/9.00"
+   Pro:  "PlayStation; PlayStation 4/9.00" أو "PlayStation 4 Pro 11.00"
 */
 var fwMatch = /Playstation(?:\s*;\s*Playstation)?\s*4(?:\s*Pro)?[\/\s]+(\d+)\.(\d+)/i.exec(navigator.userAgent);
 
@@ -348,6 +355,8 @@ if (fwMatch) {
     if (!q1404.has("verbose")) q1404.set("verbose", "1");
     if (!q1404.has("slots")) q1404.set("slots", "5000000");
     if (!q1404.has("primattempts")) q1404.set("primattempts", "3");
+    /* تفعيل اختبار PS4 Pro DMEM تلقائياً */
+    if (!q1404.has("pro_dmem_manual")) q1404.set("pro_dmem_manual", "1");
     var qs1404 = q1404.toString();
     window.__gr1404Query = qs1404;
     try {
@@ -366,7 +375,7 @@ if (fwMatch) {
 
 function loaderError() {
   document.body.className = "fail";
-  var m = "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
+  var m = T("loader_error") || "Loader files unavailable. Reconnect Wi-Fi and reload index.html to refresh the cache.";
   document.getElementById("msg").textContent = m;
   if (typeof window.__grSendWebhook === "function") {
     try {
@@ -379,6 +388,11 @@ function loaderError() {
     } catch (e) {}
   }
 }
+
+/* تحديث النصوص عند تغيير اللغة */
+window.grOnLangChange = function () {
+  if (typeof window.grApply === "function") window.grApply();
+};
 </script>
 
 <script type="module" src="./js/jb.js" onerror="loaderError()"></script>

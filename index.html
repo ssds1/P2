@@ -50,7 +50,6 @@
     100%{transform:translateY(110vh) rotate(720deg);opacity:0}
   }
 
-  /* شريط علوي */
   #topbar{
     position:absolute;top:0;left:0;right:0;
     display:flex;align-items:center;padding:18px 26px;gap:14px;
@@ -69,7 +68,6 @@
   #topbar .spacer{flex:1}
   #topbar .dim{color:var(--dim);letter-spacing:.2em;font-size:11px}
 
-  /* الهيرو + تاج/تاجر الاسم */
   #hero{
     position:absolute;left:50%;top:36%;
     transform:translate(-50%,-50%);text-align:center;z-index:3;width:100%;padding:0 20px;
@@ -78,12 +76,9 @@
     font-size:13px;letter-spacing:.6em;color:var(--dim);
     text-transform:uppercase;margin-bottom:6px;
   }
-  #crown{
-    display:flex;justify-content:center;margin-bottom:6px;
-  }
+  #crown{display:flex;justify-content:center;margin-bottom:6px}
   #crown svg{
-    width:44px;height:26px;
-    fill:none;stroke:var(--gold);stroke-width:1.5;
+    width:44px;height:26px;fill:none;stroke:var(--gold);stroke-width:1.5;
     filter:drop-shadow(0 0 8px rgba(201,162,74,.6));
   }
   #hero .title{
@@ -104,7 +99,6 @@
     margin:14px auto 0;
   }
 
-  /* لوحة الحالة */
   #panel{
     position:absolute;left:50%;bottom:12%;transform:translateX(-50%);
     width:min(64vw,720px);padding:18px 22px;
@@ -172,6 +166,11 @@
     margin-top:10px;font-size:10px;letter-spacing:.25em;
     color:var(--dim);text-transform:uppercase;text-align:center;min-height:14px;
   }
+
+  /* RTL support */
+  html[dir="rtl"] .row{flex-direction:row-reverse}
+  html[dir="rtl"] .lbl{white-space:normal}
+
   @media (max-width:640px){
     #panel{width:88vw;bottom:8%}
     #hero{top:34%}
@@ -189,27 +188,27 @@
     <div class="emblem"></div>
     <div>GHOST0X</div>
     <div class="spacer"></div>
-    <div class="dim">PS4 • WEBKIT</div>
+    <div class="dim" data-i18n="topbar">PS4 • WEBKIT</div>
   </div>
 
   <div id="hero">
-    <div class="kicker">The Path of the Ghost</div>
+    <div class="kicker" data-i18n="kicker">The Path of the Ghost</div>
     <div id="crown">
       <svg viewBox="0 0 48 28">
         <path d="M4 22 L12 8 L20 18 L24 4 L28 18 L36 8 L44 22 Z"/>
       </svg>
     </div>
     <div class="title">GHOST<span>0X</span></div>
-    <div class="sub">WebKit Loader</div>
+    <div class="sub" data-i18n="sub">WebKit Loader</div>
     <div class="line"></div>
   </div>
 
   <div id="panel">
-    <div class="row"><span class="lbl">Firmware</span><span class="val" id="v-fw">detecting...</span></div>
-    <div class="row"><span class="lbl">Support</span><span class="val" id="v-sup">—</span></div>
-    <div class="row"><span class="lbl">Chain</span><span class="val" id="v-chain">—</span></div>
-    <div class="row"><span class="lbl">Status</span><span class="val" id="v-st">detecting firmware...</span></div>
-    <div class="row"><span class="lbl">Cache</span><span class="val" id="v-cache">—</span></div>
+    <div class="row"><span class="lbl" data-i18n="fw">Firmware</span><span class="val" id="v-fw">detecting...</span></div>
+    <div class="row"><span class="lbl" data-i18n="support">Support</span><span class="val" id="v-sup">—</span></div>
+    <div class="row"><span class="lbl" data-i18n="chain">Chain</span><span class="val" id="v-chain">—</span></div>
+    <div class="row"><span class="lbl" data-i18n="status">Status</span><span class="val" id="v-st">detecting firmware...</span></div>
+    <div class="row"><span class="lbl" data-i18n="cache">Cache</span><span class="val" id="v-cache">—</span></div>
 
     <div id="picker">
       <div class="ptitle" id="picker-title">Choose Your Path</div>
@@ -219,6 +218,7 @@
   </div>
 </div>
 
+<script src="js/i18n.js"></script>
 <script>
 (function () {
     function $(id) { return document.getElementById(id); }
@@ -234,6 +234,10 @@
         set("v-st", t, cls);
     }
     function setCache(t, ok) { set("v-cache", t, ok ? "ok" : "dim"); }
+
+    function T(key, vars) {
+        return (typeof window.grT === "function") ? window.grT(key, vars) : key;
+    }
 
     (function leaves() {
         var box = $("leaves");
@@ -252,6 +256,7 @@
     var params = new URLSearchParams(location.search);
 
     var SUPPORTED = {
+        900:1, 903:1, 904:1, 950:1, 951:1, 960:1,
         1001:1,1100:1,1150:1,1152:1,1200:1,1202:1,
         1250:1,1252:1,
         1300:1,1302:1,1304:1,1350:1,1352:1,
@@ -259,11 +264,12 @@
     };
 
     var CHAINS = [
-        { key:"10.01 - 12.02", min:1001, max:1202, name:"LAPSE" },
-        { key:"12.50 - 12.52", min:1250, max:1252, name:"POOPS" },
-        { key:"13.00 - 13.52", min:1300, max:1352, name:"JB" },
-        { key:"14.00 - 14.02", min:1400, max:1402, name:"AFTERGLOW" },
-        { key:"14.04",         min:1404, max:1404, name:"AFUNIX" }
+        { key:"9.00 - 9.60",  min:900,  max:960,  name:"PSFREE" },
+        { key:"10.01 - 12.02",min:1001, max:1202, name:"LAPSE" },
+        { key:"12.50 - 12.52",min:1250, max:1252, name:"POOPS" },
+        { key:"13.00 - 13.52",min:1300, max:1352, name:"JB" },
+        { key:"14.00 - 14.02",min:1400, max:1402, name:"AFTERGLOW" },
+        { key:"14.04",        min:1404, max:1404, name:"AFUNIX" }
     ];
 
     var key = null, fwnum = null;
@@ -285,12 +291,13 @@
         }
     }
 
-    set("v-fw", key || "Not a PS4", key ? "ok" : "err");
-    set("v-sup", supported ? "Supported" : "Not supported", supported ? "ok" : "err");
+    set("v-fw", key || T("not_ps4"), key ? "ok" : "err");
+    set("v-sup", supported ? T("supported") : T("not_supported"), supported ? "ok" : "err");
     set("v-chain", chain ? chain.name : "—", chain ? "ok" : "dim");
+    setState(T("detecting_fw"));
 
     function go(payload) {
-        setState("Loading...", "warn");
+        setState(T("loading"), "warn");
         var options = new URLSearchParams(location.search || location.hash.slice(1));
         if (payload) options.set("payload", payload);
         if (chain) options.set("chain", chain.name);
@@ -306,19 +313,19 @@
         container.innerHTML = "";
 
         if (!isSupported) {
-            setState("Unsupported firmware", "bad");
-            ptitle.textContent = "The path is closed (" + (key || "unknown") + ")";
+            setState(T("unsupported_fw"), "bad");
+            ptitle.textContent = T("unsupported_title", { fw: (key || "unknown") });
             var btn = document.createElement("button");
             btn.className = "btn ghost";
-            btn.textContent = "Run Anyway";
+            btn.textContent = T("run_anyway");
             btn.onclick = function () { go(); };
             container.appendChild(btn);
             btn.focus();
             return;
         }
 
-        setState("Ready", "ok");
-        ptitle.textContent = "Choose Your Path";
+        setState(T("ready"), "ok");
+        ptitle.textContent = T("choose_payload");
 
         var btnGH = document.createElement("button");
         btnGH.className = "btn";
@@ -351,16 +358,16 @@
     }
 
     function promptReload() {
-        setState("Update Ready", "warn");
+        setState(T("update_ready"), "warn");
         var picker = $("picker");
         var container = $("btn-container");
         var ptitle = $("picker-title");
         picker.style.display = "block";
-        ptitle.textContent = "Cache Updated";
+        ptitle.textContent = T("cache_updated_title");
         container.innerHTML = "";
         var btn = document.createElement("button");
         btn.className = "btn";
-        btn.textContent = "Reload Page";
+        btn.textContent = T("reload_page");
         btn.onclick = function () { location.reload(); };
         container.appendChild(btn);
         btn.focus();
@@ -369,31 +376,31 @@
     var ac = window.applicationCache;
 
     function cacheReady() {
-        setCache("cached — offline ready", true);
+        setCache(T("cache_cached"), true);
         showPicker(supported);
     }
     function cacheError() {
         if (ac && ac.status === ac.IDLE) return cacheReady();
-        setCache("cache unavailable — reconnect", false);
+        setCache(T("cache_unavailable"), false);
         showPicker(supported);
     }
     function cacheUpdated() {
         try { ac.swapCache(); } catch (e) {}
-        setCache("update downloaded", true);
+        setCache(T("cache_updated"), true);
         promptReload();
     }
     function cacheDownloading() {
-        setCache("caching for offline...", false);
+        setCache(T("cache_downloading"), false);
         $("picker").style.display = "none";
     }
 
     if (!ac) {
-        setCache("offline caching not supported", false);
+        setCache(T("cache_unsupported"), false);
         showPicker(supported);
     } else {
         ac.addEventListener("downloading", cacheDownloading, false);
         ac.addEventListener("progress", function (e) {
-            if (e && e.total) setCache("caching " + Math.round(e.loaded / e.total * 100) + "%", false);
+            if (e && e.total) setCache(T("cache_progress", { n: Math.round(e.loaded / e.total * 100) }), false);
         }, false);
         ac.addEventListener("cached",      cacheReady,    false);
         ac.addEventListener("noupdate",    cacheReady,    false);
@@ -405,8 +412,19 @@
         else if (ac.status === ac.IDLE)         cacheReady();
         else if (ac.status === ac.DOWNLOADING)  cacheDownloading();
         else if (!navigator.onLine || ac.status === ac.OBSOLETE) cacheError();
-        else setCache("checking cache...", false);
+        else setCache(T("cache_checking"), false);
     }
+
+    window.grOnLangChange = function () {
+        set("v-fw", key || T("not_ps4"), key ? "ok" : "err");
+        set("v-sup", supported ? T("supported") : T("not_supported"), supported ? "ok" : "err");
+        if ($("picker") && $("picker").style.display !== "none"
+            && $("picker-title").textContent !== T("cache_updated_title")) {
+            showPicker(supported);
+        }
+    };
+
+    if (typeof window.grApply === "function") window.grApply();
 })();
 </script>
 </body>
